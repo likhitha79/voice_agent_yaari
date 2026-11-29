@@ -159,7 +159,7 @@ def dashboard(shop=Depends(current_shop)):
 
 @app.post("/api/command")
 def command(body: CommandIn, shop=Depends(current_shop)):
-    """Offline voice/text brain (no API key needed)."""
+    """Offline fallback brain, used when Gemini Live is not configured."""
     res = engine.handle(shop["id"], body.text)
     heard = romanize(body.text)
     if heard != body.text:

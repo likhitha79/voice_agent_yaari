@@ -5,7 +5,8 @@ services:
     ports:
       - "3000:3000"
     environment:
-      # Optional. Without it Yaari runs in offline voice mode (no keys needed).
+      # Recommended: set in .env for Gemini Live, the main voice mode.
+      # Without it Yaari starts in a limited offline fallback (everyday shop sentences only).
       - GEMINI_API_KEY=${GEMINI_API_KEY:-}
       - GEMINI_MODEL=${GEMINI_MODEL:-gemini-3.8-live}
       - GEMINI_VOICE=${GEMINI_VOICE:-Aoede}

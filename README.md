@@ -22,13 +22,16 @@ Khata apps record what a customer owes. Yaari records what the **shop** promised
 - **Late-job apologies:** when a deadline passes, Yaari drafts the "thoda aur samay lagega" WhatsApp to the customer without being asked.
 - **Counter privacy:** nothing is recorded until the owner says "Suno Yaari".
 
-## Run it (one command, no keys needed)
+## Run it
 
 ```bash
+cp .env.example .env      # then put your Gemini API key in .env (recommended)
 docker compose up --build
 ```
 
 Open **http://localhost:3000**, then click a demo shop (🛒 Kirana or 🔧 Service) and tap the mic once.
+
+Yaari's main voice mode is **Gemini Live**. If no key is set, the app still starts, in a **limited offline fallback** that understands everyday shop sentences (credit, payments, dues, deliveries, jobs, orders, undo, daily plan) but not free-form conversation. A banner at the top shows which mode is running.
 
 **Hands-free:** say **"Suno Yaari"** to start and **"Bas Yaari"** to stop. Until you say "Suno Yaari", nothing is sent anywhere; customer chatter at the counter is not recorded. You can say it in one breath: *"Suno Yaari, Sharma ji ka 450 udhaar"*. Prefer tapping? Switch off **Hands-free** for tap-to-talk.
 Use Chrome or Edge for the mic in offline mode.
@@ -41,8 +44,8 @@ Demo logins: `9000000001` (kirana) / `9000000002` (service), PIN `1234`. Use **�
 
 | Mode | When | How it works |
 |---|---|---|
-| **Offline voice** | No API key (default) | Browser speech recognition (`hi-IN` / `te-IN` / `en-IN`) → Yaari's built-in Hinglish + Tenglish engine (understands Devanagari and Telugu script, number words like *"paanch hazaar"* / *"aidu vandalu"*, and times like *"kal shaam 6 baje"* / *"repu saayantram 6 gantalaku"*) → browser text-to-speech. Multi-turn: confirmations, clarifications, "haan" after suggestions, answers to the overpromise alarm. |
-| **Gemini Live** | `GEMINI_API_KEY` set | Real-time speech in and out over one WebSocket, with interruption (barge-in). Gemini calls Yaari's 14 business tools; every write goes through the same services layer. |
+| **Gemini Live** (main) | `GEMINI_API_KEY` set | Real-time speech in and out over one WebSocket, with interruption (barge-in). Gemini calls Yaari's 14 business tools; every write goes through the same services layer. |
+| **Offline fallback** (limited) | Key missing, or Gemini unavailable | Browser speech recognition (`hi-IN` / `te-IN` / `en-IN`) → Yaari's built-in Hinglish + Tenglish engine (understands Devanagari and Telugu script, number words like *"paanch hazaar"* / *"aidu vandalu"*, and times like *"kal shaam 6 baje"* / *"repu saayantram 6 gantalaku"*) → browser text-to-speech. Multi-turn: confirmations, clarifications, "haan" after suggestions, answers to the overpromise alarm. Covers everyday shop phrasings with any customer name; free-form speech needs Gemini Live. |
 
 To enable Gemini Live: `cp .env.example .env`, add your key from Google AI Studio, then `docker compose up --build`.
 Check it headlessly with `python scripts/live_smoke_test.py`.
@@ -83,7 +86,7 @@ Browser (mic, speaker, dashboard)
 
 | Dependency | Used for | If it gets costly or stops working |
 |---|---|---|
-| Gemini Live API | Conversational voice and tool calling | Offline mode already works with no paid API. Can swap to Sarvam speech-to-text/text-to-speech + any LLM behind the same tool layer |
+| Gemini Live API | Conversational voice and tool calling | Offline fallback keeps everyday shop sentences working if Gemini is down or too costly. Longer term: swap to Sarvam speech-to-text/text-to-speech + any LLM behind the same tool layer |
 | Browser Web Speech API | Offline speech-to-text and text-to-speech (`hi-IN`, `te-IN`) | Typed input always works; on-device speech models later |
 | WhatsApp (`wa.me` links) | Sending customer messages | Prototype opens a pre-filled chat. Production: WhatsApp Business Cloud API |
 

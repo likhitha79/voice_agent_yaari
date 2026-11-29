@@ -137,7 +137,7 @@ def seed(c, only_type: str | None = None, lang: str = "hi"):
         meena = cust(k, "Meena didi", "9876500003")
         iqbal = cust(k, "Iqbal bhai", "9876500004")
         pooja = cust(k, "Pooja", "9876500005")
-        cust(k, "Agarwal Traders", "9876500010", "supplier", "rice,chawal,atta,dal,cheeni,sugar,oil,tel,bags")
+        cust(k, "Agarwal Traders", "9876500010", "supplier", "rice,chawal,chaval,atta,ata,dal,cheeni,chini,sugar,oil,tel,bags")
         cust(k, "Verma Dairy", "9876500011", "supplier", "doodh,milk,dahi,paneer,butter,ghee")
         led(k, sharma, "udhar", 700, ago(days=12), "mahine ka ration")
         led(k, sharma, "udhar", 500, ago(days=6), "tel aur cheeni")

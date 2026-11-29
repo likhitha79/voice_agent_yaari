@@ -222,9 +222,9 @@ async function enterApp() {
   $("#modeChip").classList.toggle("live", live);
   $("#modeBanner").classList.toggle("hidden", live);
   if (!live) $("#modeBanner").innerHTML =
-    `<span class="mb-tag">⚡ Offline voice mode</span>` +
-    `<span class="mb-text"><b>No API key needed.</b> Your browser turns speech into text, and Yaari's own Hinglish + Tenglish engine understands it (no AI API). ` +
-    `Add <code>GEMINI_API_KEY</code> to switch on Gemini Live for free-form conversation.</span>`;
+    `<span class="mb-tag">⚡ Offline fallback (limited)</span>` +
+    `<span class="mb-text"><b>Gemini Live is not connected.</b> A simple intent engine handles basic shop commands. ` +
+    `Add <code>GEMINI_API_KEY</code> for full conversational voice.</span>`;
   state.voice = live ? new LiveVoice(voiceCallbacks) : new OfflineVoice(voiceCallbacks, api);
   setupLangSel(live);
   renderExamples(); applyUiLang();

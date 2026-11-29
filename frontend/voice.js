@@ -1,7 +1,7 @@
 /* Voice layer.
  *  WakeWord     – listens only for "Yaari" while asleep (nothing is sent to the AI)
  *  LiveVoice    – Gemini Live over WebSocket (16 kHz PCM up, 24 kHz PCM down, barge-in)
- *  OfflineVoice – browser SpeechRecognition + speechSynthesis + Yaari rule engine (no API key)
+ *  OfflineVoice – browser SpeechRecognition + speechSynthesis + Yaari rule engine (fallback when Gemini Live is off)
  *
  * Hands-free flow: sleeping --"Yaari"--> awake (conversation) --8s quiet / "bas"--> sleeping
  * Callbacks: onState, onUser, onYaari, onTurnEnd, onTool, onData, onError
@@ -223,7 +223,7 @@ class LiveVoice {
   }
 }
 
-/* ------------------------------------------------------------------ Offline (no key) */
+/* ------------------------------------------------------------------ Offline fallback */
 class OfflineVoice {
   constructor(cb, api) {
     this.cb = cb; this.api = api; this.rec = null;

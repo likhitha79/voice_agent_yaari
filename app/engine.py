@@ -1,4 +1,4 @@
-"""Offline voice brain: Hinglish / Hindi (Devanagari) / Telugu commands -> services, no API key needed.
+"""Offline voice brain: Hinglish / Hindi (Devanagari) / Telugu commands -> services, used as the fallback when Gemini Live is not configured.
 
 Used when GEMINI_API_KEY is not set. Speech comes from the browser (hi-IN or te-IN), replies are
 spoken back by the browser in the shop's language. Keeps short multi-turn state per shop: pending
@@ -29,12 +29,14 @@ UNDO = {"undo", "galat", "hatao", "hata", "mitao", "mita", "cancel",
         "tappu", "tisey", "tiseyi", "tiseyandi", "tisesey", "tiseseyi", "teesey"}
 BRIEF = {"briefing", "plan", "summary", "report", "brif"}
 DUES_Q = {"kiska", "kiske", "kaun", "kis", "sabka", "sabke", "list", "who", "kitno",
+          "kisaka", "kisake", "sabaka", "sabake",                       # as Devanagari speech normalises
+
           "evaru", "evari", "evariki", "andari", "andariki", "andaru"}
 MONEY_W = {"baki", "udhar", "udhari", "paisa", "paise", "dues", "owe", "hisab", "pending",
            "appu", "dabbu", "dabbulu", "lekka"}
 REMIND = {"reminder", "remind", "yad", "tagada", "rimaindar", "gurtu", "gurthu"}
 OPENING = {"purana", "purane", "pichla", "pichle", "opening", "carry", "pata"}
-ORDER = {"khatam", "khatm", "order", "mangva", "mangvao", "mangao", "mangvana", "supplier", "stock", "aipoyayi", "aipoyindi",
+ORDER = {"khatam", "khatm", "order", "ordar", "mangva", "mangvao", "mangao", "mangvana", "supplier", "stock", "aipoyayi", "aipoyindi",
          "ayipoyindi", "ayipoyayi", "teppinchu", "teppinchandi", "teppinchali"}
 PAY = {"diye", "die", "diya", "jama", "paid", "payment", "chukaya", "lautaye", "lautaya", "vapas", "mile", "mila", "received",
        "ichadu", "ichchadu", "icharu", "ichcharu", "ichindi", "ichchindi", "kattadu", "kattaru", "kattindi", "chellinchadu"}
@@ -55,7 +57,7 @@ VISIT_W = {"ghar", "visit", "ghr", "vitla", "site", "intiki", "intlo", "inti", "
 OTHER_DAY = {"dusra", "dusre", "agla", "agle", "alternative", "next", "vere", "inkoka", "inko", "maarchu", "marchu",
              "badlo", "badal", "shift", "aage"}
 BY_W = {"tak", "lopu", "loga", "varaku", "kalla"}                 # "kal shaam tak" / "repu saayantram lopu"
-HOW_MUCH = {"kitna", "kitne", "balance", "hisab", "baki", "entha", "enta"}
+HOW_MUCH = {"kitna", "kitne", "kitana", "kitane", "balance", "hisab", "baki", "entha", "enta"}
 HONOR = r"(?:\s(?:ji|bhai|didi|sir|madam|bhaiya|uncle|aunty|saheb|sahab|garu|gari|anna|akka|amma))?"
 WAKE = r"^\s*(?:suno|sun|सुनो|सुन|సునో|విను|వినండి|vinu|vinandi)?[\s,]*(?:yaari|yari|यारी|यारि|యారీ|యారి)[\s,.!?]*"
 BYE = r"^\s*(?:bas|bus|बस|బస్|chalu|chaalu|చాలు)[\s,]+(?:yaari|yari|yaar|यारी|यार|యారీ|యారి)\b"
@@ -82,14 +84,20 @@ def _known_customer(shop_id, s):
     return hits[0][1] if len(same_pos) == 1 else hits[0][2]  # ambiguous token -> resolver asks "kaunse?"
 
 
+def _latin(raw):
+    """Devanagari speech ('अनीता जी') -> Hinglish as people write it ('anita ji'); a letter-by-letter
+    transliteration ('aneetaa jee') would miss honorifics and supplier items. Other text: as before."""
+    return norm(raw) if re.search(r"[ऀ-ॿ]", raw) else translit(raw)
+
+
 def _new_name(raw):
-    latin = re.sub(r"[^a-z0-9 ]", " ", translit(raw).lower())
+    latin = re.sub(r"[^a-z0-9 ]", " ", _latin(raw).lower())
     latin = re.sub(r"\s+", " ", latin).strip()
     m = re.match(rf"^(?:(?:aaj|abhi|naya|new|ek|kotha)\s)?([a-z]+{HONOR})\s(?:ne|ka|ki|ke|ko|se|ku|di|ni|nundi)\b", latin)
     if not m:
         return None
     name = re.sub(r"aa\b", "a", m.group(1))
-    return " ".join(w if w in ("ji", "bhai", "didi", "sir", "garu", "anna", "akka") else w.capitalize() for w in name.split())
+    return " ".join(w if w in ("ji", "bhai", "bhaiya", "didi", "sir", "garu", "anna", "akka") else w.capitalize() for w in name.split())
 
 
 def _first_pos(toks, words):
@@ -183,7 +191,7 @@ def handle(shop_id: int, text: str) -> dict:
     if has(OPENING) and amounts:
         return _opening(shop_id, raw)
 
-    if (has(DUES_Q) and has(MONEY_W)) or phrase("kitna baki", "kitna udhar") and not cust:
+    if (has(DUES_Q) and has(MONEY_W)) or phrase("kitna baki", "kitna udhar", "kitana baki", "kitana udhar") and not cust:
         res = S.get_dues(shop_id)
         if res.get("dues"):
             PENDING[shop_id] = {"fn": "send_reminder", "kw": {"customer": "all"}}
@@ -193,7 +201,7 @@ def handle(shop_id: int, text: str) -> dict:
         return {"intent": "balance", **_call(shop_id, "get_balance", customer=cust)}
 
     if has(ORDER) and not cust:
-        items = re.split(r"\b(?:khatam|khatm|order|ardar\w*|mangva\w*|manga\w*|a?y?ipoy\w*|teppinch\w*)\b", translit(raw), flags=re.I)[0]
+        items = re.split(r"\b(?:khatam|khatm|order|ordar|ardar\w*|mangva\w*|manga\w*|a?y?ipoy\w*|teppinch\w*)\b", _latin(raw), flags=re.I)[0]
         items = re.sub(r"\b(ho gaya|ho gaye|ho gayi|hai|ka|ki|ke|supplier|ko|se|ku|pettu|cheyi)\b", " ", items, flags=re.I).strip(" ,.") or raw
         # Telugu-script English ("బ్రేక్ ప్యాడ్" -> "brek pyaad") back to "brake pad" so the supplier matches
         items = " ".join(norm(w) if norm(w) in LOANWORDS and norm(w) != w.lower() else w for w in items.split())
