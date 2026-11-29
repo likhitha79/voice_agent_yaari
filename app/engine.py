@@ -41,7 +41,12 @@ PAY = {"diye", "die", "diya", "jama", "paid", "payment", "chukaya", "lautaye", "
 UDHAR = {"udhar", "udhari", "credit", "likho", "likh", "khate", "khata", "liya", "lia", "liye", "saman",
          "appu", "rasko", "rasuko", "rayi", "rayandi", "tisukunnadu", "tisukundi", "tisukunnaru"}
 READY = {"ready", "redi", "taiyar", "tayar", "tyar", "tayyar", "siddham", "sidham"}
-DONE_P = ("le gaya", "le gaye", "le gayi", "deliver", "delivered", "pickup", "pick up", "de diya gadi", "done")
+DONE_P = ("le gaya", "le gaye", "le gayi", "deliver", "delivered", "pickup", "pick up", "de diya gadi", "done",
+          "pahuncha diya", "pahucha diya", "pahunch gaya", "pahuch gaya", "pahunch gayi", "pahuch gayi", "bhej diya", "de aye",
+          "dilivar ho gaya", "dilivar ho gayi", "dilivari ho gayi", "dilivar kar diya")          # Devanagari "डिलीवर" -> "dilivar"
+# "deliver karna hai" / "kal bhejna hai" is a new promise, not a finished one
+TODO_W = {"karna", "karana", "karni", "karne", "pahuchana", "pahunchana", "bhejna", "bhejana", "bhejni", "dena", "hoga", "chahiye"}
+DELIVER_W = {"delivery", "deliver", "dilivar", "dilivari", "pahuchana", "pahunchana", "bhejna", "bhejana", "bhejni", "home", "hom"}
 DONE_TE = re.compile(r"\b(?:tisuk\w*vel\w*|tisukel\w*|tiskel\w*|tisukupoy\w*|delivari ayi\w*)\b")  # "teesukellaadu" = took it away
 JOB_W = {"service", "servicing", "repair", "thik", "badalna", "badlna", "lagana", "change", "fit", "banana",
          "silai", "delivery", "bhejna", "pahuchana", "mangvana", "karna", "check", "fitting", "dhulai", "wash",
@@ -200,22 +205,24 @@ def handle(shop_id: int, text: str) -> dict:
             return {"intent": "payment", **_call(shop_id, "record_payment", customer=who, amount=amounts[0])}
         return {"intent": "udhar", **_call(shop_id, "add_udhar", customer=who, amount=amounts[0], note=raw)}
 
-    if cust and (any(phrase(x) for x in DONE_P) or DONE_TE.search(s)) and not amounts:
+    when = parse_when(raw)
+    if cust and (any(phrase(x) for x in DONE_P) or DONE_TE.search(s)) and not amounts and not when and not has(TODO_W):
         return {"intent": "job_done", **_call(shop_id, "update_job", customer=cust, status="done")}
 
-    if cust and has(READY) and not has(BY_W) and not parse_when(raw):
+    if cust and has(READY) and not has(BY_W) and not when:
         return {"intent": "job_ready", **_call(shop_id, "update_job", customer=cust, status="ready")}
 
-    when = parse_when(raw)
-    if who and has(VISIT_W) and when:
+    # a kirana "ghar pe ration pahuchana" is a home delivery, not a service visit
+    delivery = (has(DELIVER_W) or has(VISIT_W)) and (S.get_shop(shop_id) or {}).get("type") == "kirana"
+    if who and has(VISIT_W) and when and not delivery:
         amount, _ = _job_money(s)
         return {"intent": "visit", **_call(shop_id, "book_visit", customer=who, title=raw, when=raw, amount=amount)}
 
-    if who and (has(BY_W) or has(READY) or has(JOB_W) or when):
+    if who and (has(BY_W) or has(READY) or has(JOB_W) or when or delivery):
         amount, advance = _job_money(s)
         title = re.split(r"[,।]", raw)[0].strip() or raw
         return {"intent": "job", **_call(shop_id, "create_job", customer=who, title=title, due=raw if when else "",
-                                         amount=amount, advance=advance)}
+                                         amount=amount, advance=advance, kind="delivery" if delivery else "job")}
 
     if cust and not amounts:
         return {"intent": "balance", **_call(shop_id, "get_balance", customer=cust)}

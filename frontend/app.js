@@ -95,14 +95,113 @@ $("#loginForm").addEventListener("submit", async (e) => {
 $("#registerForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   const f = Object.fromEntries(new FormData(e.target));
+  $("#regError").textContent = "";
   try { setToken((await api("/api/register", { method: "POST", body: JSON.stringify(f) })).token); }
-  catch (err) { $("#loginError").textContent = err.message; }
+  catch (err) { $("#regError").textContent = err.message; }
 });
-$("#toggleRegister").addEventListener("click", () => {
-  const reg = $("#registerForm").classList.toggle("hidden");
-  $("#loginForm").classList.toggle("hidden", !reg);
-  $("#toggleRegister").textContent = reg ? "New shop? Register" : "Already registered? Login";
-});
+
+/* Register card. Before the owner starts filling the form it cycles through shops already on Yaari
+   (from /api/shops/wall: name, type, city only). Once they type or speak, it becomes their own card,
+   numbered with the shop number they will get. The string + card hang as one pendulum: it sways when
+   idle, can be grabbed and flung, and gets a nudge on every change. */
+(function regCard() {
+  const form = $("#registerForm"), card = $("#regCard"), rig = $("#regRig"), wrap = rig.parentElement;
+  const TYPE = { kirana: ["🛒", "Kirana / general"], service: ["🔧", "Repair / service"] };
+  const pad = (n) => "#" + String(n).padStart(4, "0");
+  let wall = null, idx = 0, touched = false, pickedOption = false;
+
+  function paint() {
+    const f = Object.fromEntries(new FormData(form));
+    touched = !!(f.name.trim() || f.owner_name.trim() || f.phone.trim() || pickedOption);
+    const shop = !touched && wall && wall.recent.length ? wall.recent[idx % wall.recent.length] : null;
+    card.classList.toggle("theirs", !!shop);
+    if (shop) {
+      $("#rcLabel").textContent = "Pehle se Yaari pe";
+      $("#rcNo").textContent = pad(shop.no);
+      $("#rcName").textContent = shop.name;
+      $("#rcOwner").textContent = shop.city ? "📍 " + shop.city : "Yaari se judi dukaan";
+      [$("#rcEmoji").textContent, $("#rcType").textContent] = TYPE[shop.type] || TYPE.kirana;
+      $("#rcLang").textContent = shop.lang === "te" ? "Tenglish" : "Hinglish";
+    } else {
+      $("#rcLabel").textContent = "Aapka card";
+      $("#rcNo").textContent = wall ? pad(wall.next_no) : "#····";
+      $("#rcName").textContent = f.name.trim() || "Aapki Dukaan";
+      $("#rcOwner").textContent = "Malik: " + (f.owner_name.trim() || "aapka naam");
+      [$("#rcEmoji").textContent, $("#rcType").textContent] = TYPE[f.type] || TYPE.kirana;
+      $("#rcLang").textContent = f.lang === "te" ? "Tenglish" : "Hinglish";
+    }
+    $("#rcCaption").innerHTML = wall
+      ? `<b>${wall.count}</b> ${wall.count === 1 ? "dukaan" : "dukaanein"} pehle se Yaari pe · aapki dukaan hogi <b>${pad(wall.next_no)}</b>`
+      : "";
+  }
+  form.addEventListener("input", () => { paint(); nudge(); });
+  form.addEventListener("change", (e) => { if (e.target.type === "radio") pickedOption = true; paint(); nudge(); });
+
+  async function loadWall() {
+    try { wall = await (await fetch("/api/shops/wall")).json(); } catch (e) { wall = null; }
+    paint();
+  }
+  loadWall();
+  setInterval(() => { if (!touched && wall && wall.recent.length > 1 && !dragging) { idx++; paint(); nudge(1.6); } }, 3400);
+
+  /* ---- pendulum ---- */
+  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let angle = 0, vel = 0, dragging = false, lastT = 0, visible = true;
+  function nudge(f = 1) { if (!still && !dragging) vel += (Math.random() < .5 ? -1 : 1) * 0.45 * f; }   // ~3° per keystroke, ~5° per card change
+  function pivot() { const r = wrap.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top }; }
+  function step(t) {
+    const dt = Math.min(2.5, lastT ? (t - lastT) / 16.7 : 1); lastT = t;
+    if (!dragging) {
+      const rest = Math.sin(t / 900) * 1.4;                       // gentle idle sway
+      vel += (-0.018 * (angle - rest) - 0.045 * vel) * dt;
+      angle += vel * dt;
+    }
+    rig.style.transform = `rotate(${angle.toFixed(2)}deg)`;
+    card.style.transform = `perspective(700px) rotateY(${(-vel * 2.2).toFixed(2)}deg)`;  // a little twist while it moves
+    if (visible) requestAnimationFrame(step);
+  }
+  if (!still) {
+    new IntersectionObserver(([e]) => { const was = visible; visible = e.isIntersecting; if (visible && !was) { lastT = 0; requestAnimationFrame(step); } })
+      .observe(wrap);
+    requestAnimationFrame(step);
+    rig.addEventListener("pointerdown", (e) => {
+      if (e.target.closest("input,button")) return;
+      dragging = true; rig.setPointerCapture(e.pointerId); rig.classList.add("grab");
+    });
+    rig.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      const p = pivot();
+      // CSS rotate(+θ) swings the bottom of a hanging card to the left, so a pointer on the right means −θ
+      const a = Math.max(-40, Math.min(40, Math.atan2(p.x - e.clientX, Math.max(20, e.clientY - p.y)) * 180 / Math.PI));
+      vel = a - angle; angle = a;
+    });
+    const drop = () => { if (!dragging) return; dragging = false; rig.classList.remove("grab"); vel = Math.max(-6, Math.min(6, vel)); };
+    rig.addEventListener("pointerup", drop);
+    rig.addEventListener("pointercancel", drop);
+  }
+
+  /* "Bolo" buttons: one-shot browser speech recognition. Names are heard in en-IN so they come back
+     in English letters (hi-IN would return Devanagari, te-IN Telugu script). */
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  document.querySelectorAll(".say-it").forEach((btn) => {
+    if (!SR) { btn.remove(); return; }
+    btn.addEventListener("click", () => {
+      const input = form.elements[btn.dataset.say];
+      const rec = new SR();
+      rec.lang = "en-IN"; rec.interimResults = true; rec.maxAlternatives = 1;
+      btn.classList.add("on"); btn.textContent = "● Sun raha…"; card.classList.add("listening");
+      rec.onresult = (ev) => {
+        const text = Array.from(ev.results).map((r) => r[0].transcript).join(" ").trim();
+        input.value = text.replace(/\b\w/g, (c) => c.toUpperCase()).slice(0, Number(input.maxLength) || 40);
+        paint();
+      };
+      const done = () => { btn.classList.remove("on"); btn.textContent = "🎙 Bolo"; card.classList.remove("listening"); };
+      rec.onend = done;
+      rec.onerror = (ev) => { done(); $("#regError").textContent = ev.error === "not-allowed" ? "Mic ki permission chahiye" : ""; };
+      try { rec.start(); } catch (e) { done(); }
+    });
+  });
+})();
 $("#logoutBtn").addEventListener("click", logout);
 $("#resetBtn").addEventListener("click", async () => {
   if (state.voice) state.voice.stop();

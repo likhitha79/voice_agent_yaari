@@ -109,6 +109,12 @@ def config():
             "message": None if gemini_ready() else "GEMINI_API_KEY not set: running offline voice mode (browser speech + Yaari rule engine)"}
 
 
+@app.get("/api/shops/wall")
+def shops_wall():
+    """Shops already on Yaari, for the register card on the home page (no login, no personal details)."""
+    return S.shop_wall()
+
+
 @app.post("/api/login")
 def login(body: LoginIn):
     token = S.login(body.phone, body.pin)

@@ -44,6 +44,16 @@ def register(name: str, shop_type: str, owner: str, phone: str, pin: str, lang: 
         return _new_session(c, sid), None
 
 
+def shop_wall(limit: int = 8):
+    """Public 'already on Yaari' list for the home page: shop name, type and city only.
+    Never owner names, phone numbers or anything from the khata."""
+    with db() as c:
+        rows = c.execute("SELECT id, name, type, city, lang FROM shops ORDER BY id DESC LIMIT ?", (limit,)).fetchall()
+        count, top = c.execute("SELECT COUNT(*), COALESCE(MAX(id), 0) FROM shops").fetchone()
+    return {"count": count, "next_no": top + 1,
+            "recent": [{"no": r["id"], "name": r["name"], "type": r["type"], "city": r["city"] or "", "lang": r["lang"]} for r in rows]}
+
+
 def set_language(shop_id, lang):
     if lang not in LANGS:
         raise ValueError("Unknown language")

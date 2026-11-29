@@ -222,7 +222,8 @@ def extract_amounts(s: str) -> list[int]:
 
 
 # ---------------------------------------------------------------- dates / times
-_WEEKDAYS = {"monday": 0, "somvar": 0, "tuesday": 1, "mangalvar": 1, "wednesday": 2, "budhvar": 2,
+_WEEKDAYS = {"monday": 0, "somvar": 0, "somavar": 0, "tuesday": 1, "mangalvar": 1, "mangalavar": 1,   # Devanagari keeps the "a"
+             "wednesday": 2, "budhvar": 2, "budhavar": 2,
              "thursday": 3, "guruvar": 3, "virvar": 3, "friday": 4, "shukravar": 4,
              "saturday": 5, "shanivar": 5, "sunday": 6, "ravivar": 6, "itvar": 6,
              # Telugu
@@ -235,7 +236,7 @@ _PERIOD = {"subah": (10, "am"), "savere": (9, "am"), "morning": (10, "am"), "dop
            "udayam": (10, "am"), "poddunna": (9, "am"), "podduna": (9, "am"), "madhyahnam": (14, "pm"),
            "madhyanam": (14, "pm"), "sayantram": (18, "pm"), "sayantramu": (18, "pm"), "ratri": (20, "pm")}
 _TOMORROW = ("kal", "tomorrow", "kl", "repu", "repe")
-_DAY_AFTER = ("parso", "parson", "ellundi")
+_DAY_AFTER = ("parso", "parson", "parason", "paraso", "ellundi")     # Devanagari "परसों" transliterates as "parason"
 _TODAY = ("aj", "today", "abhi", "ivala", "ivale", "iroju", "eroju", "ipude", "ippude")
 
 

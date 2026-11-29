@@ -189,16 +189,16 @@ const FX = (() => {
 
   /* ------------------------------------------------------------ login hero */
   // Each scene shows its own shop photo, so the hero cycles through shop types.
-  // `group` lights up the matching shop pill under the banner. The tailor photo is optional:
-  // until /static/img/tailor.jpg exists, the gradient behind it shows instead.
+  // `group` lights up the matching shop pill under the banner. A scene's `fallback` gradient
+  // shows behind its photo while it loads (or if it fails to load).
   const SHOPS = {
     auto: { group: "auto", img: "/static/img/auto-workshop.jpg", pos: "50% 45%", tag: "🔧 Auto repair · Telugu lo" },
     kirana: { group: "kirana", img: "/static/img/kirana-shopkeeper.jpg", pos: "54% 40%", tag: "🛒 Kirana store · Annapurna" },
     kirana2: { group: "kirana", img: "/static/img/kirana-inside.jpg", pos: "55% 45%", tag: "🛒 Kirana store · Annapurna" },
-    tailor: { group: "tailor", img: "/static/img/tailor.jpg", pos: "50% 40%", tag: "🧵 Tailor · Laxmi Tailors",
+    tailor: { group: "tailor", img: "/static/img/tailor.jpg", pos: "50% 60%", tag: "🧵 Tailor · Laxmi Tailors",
       fallback: "radial-gradient(circle at 75% 35%, #b0306a 0%, #5b1f4a 45%, #24101f 100%)" },
     auto_te: { group: "auto", img: "/static/img/auto-workshop.jpg", pos: "65% 40%", tag: "🔧 Auto repair · Telugu lo" },
-    ac: { group: "ac", img: "/static/img/auto-workshop.jpg", pos: "30% 50%", tag: "❄️ AC & home service · Telugu lo" },
+    ac: { group: "ac", img: "/static/img/ac-service.jpg", pos: "45% 60%", tag: "❄️ AC & home service · Telugu lo" },
   };
   const SCRIPTS = [
     { shop: "kirana", say: "Sharma ji ne 450 ka saamaan udhaar liya.", icon: "📒", head: "+ ₹450 udhaar", sub: "Sharma ji · total baaki ₹1,650",
