@@ -2,6 +2,8 @@
 
 **A voice-first business assistant for India's kirana stores and repair/service shops.**
 
+**▶ Live demo: https://voice-agent-yaari.onrender.com/** (use Chrome or Edge; the free server can take about a minute to wake up). The live demo runs the limited offline fallback; for full Gemini Live conversation, run it locally with your Gemini API key (see [Run it](#run-it)).
+
 Small businesses in Bharat run on spoken promises: *"bike kal shaam tak ready"*, *"Saturday 11 baje AC service"*, *"Sharma ji ka 450 udhaar"*, *"rice khatam, supplier ko bolo"*. These promises live in the owner's memory or a notebook, and when one slips, money and trust slip with it.
 
 With Yaari, the owner just **speaks**, in Hinglish, **Tenglish (Telugu + English)** or English, and Yaari:
