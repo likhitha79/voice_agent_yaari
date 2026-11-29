@@ -117,11 +117,24 @@ _ALIAS = {"baik": "bike", "baiku": "bike", "brek": "brake", "breku": "brake", "p
 _LOANWORDS = set(_ALIAS.values())
 
 
+# English shop words as Hindi speech recognition spells them in Devanagari, back in English
+_HI_LOAN = {"dilivar": "deliver", "dilivari": "delivery", "ordar": "order", "saplayar": "supplier", "redi": "ready",
+            "sarvis": "service", "sarvising": "servicing", "baik": "bike", "remaindar": "reminder", "rimaindar": "reminder",
+            "advans": "advance", "pement": "payment", "plan": "plan", "skor": "score", "kesh": "cash"}
+
+
 def romanize(text: str) -> str:
-    """Telugu-script speech-recognition output -> readable Tenglish for the chat bubble:
-    'రవి బైక్ బ్రేక్ ప్యాడ్ మార్చాలి' -> 'Ravi bike brake pad maarchaali'."""
-    if not re.search(r"[ఀ-౿]", text or ""):
+    """Telugu- or Devanagari-script speech-recognition output -> readable Tenglish / Hinglish for the chat bubble:
+    'రవి బైక్ బ్రేక్ ప్యాడ్ మార్చాలి' -> 'Ravi bike brake pad maarchaali', 'शर्मा जी का 450' -> 'Sharma ji ka 450'."""
+    if not re.search(r"[ఀ-౿ऀ-ॿ]", text or ""):
         return text
+    if not re.search(r"[ఀ-౿]", text):
+        # Hindi: WhatsApp-style Hinglish ("sharma ji ka 450"), not a letter-by-letter spelling ("sharmaa jee kaa")
+        words = [_HI_LOAN.get(w, w) for w in norm(text).split()]
+        words = [w.capitalize() if i + 1 < len(words) and words[i + 1] in ("ji", "didi", "bhai", "bhaiya", "sir", "madam")
+                 else w for i, w in enumerate(words)]
+        s = " ".join(words)
+        return s[:1].upper() + s[1:]
     out = []
     for w in translit(text).split():
         core = w.strip(",.?!")

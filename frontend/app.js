@@ -221,7 +221,10 @@ async function enterApp() {
   $("#modeChip").textContent = live ? "● Gemini Live voice" : "● Offline voice";
   $("#modeChip").classList.toggle("live", live);
   $("#modeBanner").classList.toggle("hidden", live);
-  if (!live) $("#modeBanner").textContent = "Gemini key not set: running in offline voice mode (browser speech + Yaari's built-in Hindi/Telugu/English engine). Add GEMINI_API_KEY for full conversational voice.";
+  if (!live) $("#modeBanner").innerHTML =
+    `<span class="mb-tag">⚡ Offline voice mode</span>` +
+    `<span class="mb-text"><b>No API key needed.</b> Your browser turns speech into text, and Yaari's own Hinglish + Tenglish engine understands it (no AI API). ` +
+    `Add <code>GEMINI_API_KEY</code> to switch on Gemini Live for free-form conversation.</span>`;
   state.voice = live ? new LiveVoice(voiceCallbacks) : new OfflineVoice(voiceCallbacks, api);
   setupLangSel(live);
   renderExamples(); applyUiLang();

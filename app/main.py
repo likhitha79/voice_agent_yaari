@@ -163,7 +163,7 @@ def command(body: CommandIn, shop=Depends(current_shop)):
     res = engine.handle(shop["id"], body.text)
     heard = romanize(body.text)
     if heard != body.text:
-        res["heard"] = heard            # Telugu script from speech recognition, shown as Tenglish
+        res["heard"] = heard            # Telugu / Devanagari script from speech recognition, shown as Tenglish / Hinglish
     log.info("command %r -> %s", body.text, res.get("intent"))
     return res
 
