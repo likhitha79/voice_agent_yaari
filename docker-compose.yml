@@ -1,0 +1,18 @@
+services:
+  yaari:
+    build: .
+    container_name: yaari
+    ports:
+      - "3000:3000"
+    environment:
+      # Optional. Without it Yaari runs in offline voice mode (no keys needed).
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+      - GEMINI_MODEL=${GEMINI_MODEL:-gemini-3.8-live}
+      - GEMINI_VOICE=${GEMINI_VOICE:-Aoede}
+      - YAARI_DB=/app/data/yaari.db
+    volumes:
+      - yaari-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  yaari-data:

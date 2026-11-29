@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Yaari — bolo, Yaari sambhal lega</title>
+  <meta name="description" content="Voice-first business dost for kirana and service shops: every spoken promise recorded and kept." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;600;700;800&family=Noto+Sans+Telugu:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><g transform='translate(32 32) scale(1.3) translate(-32 -27.5)'><ellipse cx='32' cy='33' rx='15' ry='15.5' fill='%23f2c197' stroke='%235a2a10' stroke-width='1.5'/><path d='M15 28C13 14 21 7 32 7S51 14 49 28C42 23 22 23 15 28Z' fill='%23c4232c'/><path d='M17 21C24 15.5 40 15.5 47 21' fill='none' stroke='%23ffc93c' stroke-width='3'/><circle cx='26.5' cy='32' r='2.8' fill='%233b1d0a'/><circle cx='37.5' cy='32' r='2.8' fill='%233b1d0a'/><path d='M32 38C28 35.5 23 36 21 39C25 41 29 41 32 39C35 41 39 41 43 39C41 36 36 35.5 32 38Z' fill='%233b1d0a'/></g></svg>" />
+</head>
+<body>
+  <!-- Yaari logo: Indian helper munshi-ji (pagdi with kalgi, tilak, curly moustache, smile) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="yaari-logo" viewBox="0 0 64 64">
+       <g transform="translate(32 33) scale(1.3) translate(-32 -25.6)">
+        <g stroke="#5a2a10" stroke-width="1.4">
+          <circle cx="18" cy="33" r="3.2" fill="#e9b184" />
+          <circle cx="46" cy="33" r="3.2" fill="#e9b184" />
+          <ellipse cx="32" cy="33" rx="14" ry="14.5" fill="#f2c197" />
+        </g>
+        <path d="M32 15.5C30 10 32.5 5 37.5 3C36.5 8 35.5 12 32 15.5Z" fill="#ffc93c" stroke="#5a2a10" stroke-width="1" stroke-linejoin="round" />
+        <path d="M15.6 27C13.5 15 21.5 7.5 32 7.5S50.5 15 48.4 27C42 22.2 22 22.2 15.6 27Z" fill="#c4232c" stroke="#5a2a10" stroke-width="1.4" stroke-linejoin="round" />
+        <path d="M17 21.5C24 15.5 40 15.5 47 21.5M19 15C26 11 38 11 45 15" fill="none" stroke="#ffc93c" stroke-width="1.8" stroke-linecap="round" />
+        <circle cx="32" cy="17.5" r="2.4" fill="#ffd84a" stroke="#5a2a10" stroke-width="1" />
+        <ellipse cx="32" cy="27.6" rx=".95" ry="2" fill="#d42a2a" />
+        <path d="M24.2 28.4Q26.6 26.9 29 28.4M35 28.4Q37.4 26.9 39.8 28.4" fill="none" stroke="#3b1d0a" stroke-width="1.3" stroke-linecap="round" />
+        <ellipse cx="26.6" cy="32" rx="2" ry="2.6" fill="#3b1d0a" />
+        <ellipse cx="37.4" cy="32" rx="2" ry="2.6" fill="#3b1d0a" />
+        <circle cx="27.3" cy="31.1" r=".8" fill="#fff" />
+        <circle cx="38.1" cy="31.1" r=".8" fill="#fff" />
+        <ellipse cx="22.4" cy="37.4" rx="2.4" ry="1.4" fill="#ff8f86" opacity=".8" />
+        <ellipse cx="41.6" cy="37.4" rx="2.4" ry="1.4" fill="#ff8f86" opacity=".8" />
+        <path d="M32 38.2C29.5 36.4 25.5 36.2 23 38.4C22 39.3 21.2 38.6 21.4 37.6C22.6 39.8 26.5 40.6 29.4 40.1C30.7 39.9 31.6 39.2 32 38.2ZM32 38.2C34.5 36.4 38.5 36.2 41 38.4C42 39.3 42.8 38.6 42.6 37.6C41.4 39.8 37.5 40.6 34.6 40.1C33.3 39.9 32.4 39.2 32 38.2Z" fill="#3b1d0a" />
+        <path d="M28.3 42Q32 45.3 35.7 42" fill="none" stroke="#3b1d0a" stroke-width="1.6" stroke-linecap="round" />
+       </g>
+      </symbol>
+    </defs>
+  </svg>
+  <!-- ============ LOGIN ============ -->
+  <section id="login" class="view">
+    <!-- top bar -->
+    <nav class="land-nav">
+      <div class="brand">
+        <svg class="logo" role="img" aria-label="Yaari logo"><use href="#yaari-logo" /></svg>
+        <div><h1>Yaari</h1><p class="tag">Bolo, Yaari sambhal lega.</p></div>
+      </div>
+      <a class="btn primary nav-login" href="#loginCard">Owner login</a>
+    </nav>
+
+    <!-- banner: rotating shop photos + live flash messages -->
+    <header class="hero" aria-label="Yaari in action">
+      <div class="hero-photo show" data-key="kirana" style="background-image:url('/static/img/kirana-shopkeeper.jpg')"></div>
+      <div class="hero-photo"></div>
+      <div class="hero-shade"></div>
+      <div class="hero-inner">
+        <div class="hero-copy">
+          <span class="eyebrow">🎙️ Voice-first dost for small shops</span>
+          <b>Bharat runs on spoken promises.</b>
+          <span class="hero-sub">Yaari records every promise your shop makes out loud, and makes sure every one is kept. No typing, no forms.</span>
+          <em id="heroTag" class="hero-tag"></em>
+          <div class="hero-cta">
+            <a class="btn primary lg" href="#shops">Demo dekho →</a>
+            <a class="btn glass lg" href="#loginCard">Login</a>
+          </div>
+        </div>
+        <div id="heroStage" class="hero-stage" aria-live="off"></div>
+      </div>
+      <div id="heroDots" class="hero-dots">
+        <span data-group="kirana">🛒 Kirana</span><span data-group="auto">🔧 Auto repair</span><span data-group="tailor">🧵 Tailor</span><span data-group="ac">❄️ AC service</span>
+      </div>
+    </header>
+
+    <!-- how it works -->
+    <div class="steps">
+      <div class="step"><span class="step-n">1</span><div><b>Bolo</b><small>"Sharma ji ka 450 udhaar"</small></div></div>
+      <div class="step"><span class="step-n">2</span><div><b>Yaari likhe</b><small>Khata, job card, order: sab apne aap</small></div></div>
+      <div class="step"><span class="step-n">3</span><div><b>Yaari yaad dilaye</b><small>Time pe reminder aur WhatsApp</small></div></div>
+    </div>
+
+   <div class="land-grid">
+    <div class="land-shops" id="shops">
+      <h2 class="sec-h">Apni dukaan chuno</h2>
+      <p class="sec-sub">Ek demo shop kholo aur bolke try karo. Koi signup nahi.</p>
+      <div class="demo-cards">
+        <button class="demo-card" data-demo="kirana">
+          <span class="dc-img" style="background-image:url('/static/img/kirana-inside.jpg')"><span class="emoji">🛒</span></span>
+          <span class="dc-body">
+            <strong>Annapurna Kirana Store</strong>
+            <span>Udhaar khata · supplier orders · home delivery</span>
+            <span class="dc-go">Demo kholo →</span>
+          </span>
+        </button>
+        <button class="demo-card" data-demo="service">
+          <span class="dc-img" style="background-image:url('/static/img/auto-workshop.jpg')"><span class="emoji">🔧</span></span>
+          <span class="dc-body">
+            <strong>Balaji Auto &amp; AC Care</strong>
+            <span>Job cards · home visits · ready alerts · Hinglish + Telugu</span>
+            <span class="dc-go">Demo kholo →</span>
+          </span>
+        </button>
+      </div>
+      <div class="also">
+        <span class="also-h">Inke liye bhi kaam karta hai:</span>
+        <span class="chip">🧵 Tailor</span><span class="chip">📱 Mobile repair</span><span class="chip">💊 Medical store</span>
+        <span class="chip">🥛 Doodhwala</span><span class="chip">🍬 Sweet shop</span><span class="chip">💇 Salon</span>
+      </div>
+    </div>
+
+    <aside class="login-form" id="loginCard">
+        <h2 class="sec-h">Owner login</h2>
+        <p class="sec-sub">Apni dukaan ka hisaab kholo.</p>
+        <form id="loginForm">
+          <label>Mobile number <input name="phone" inputmode="numeric" maxlength="10" placeholder="10-digit mobile" required /></label>
+          <label>PIN <input name="pin" type="password" inputmode="numeric" maxlength="4" placeholder="4-digit PIN" required /></label>
+          <button class="btn primary" type="submit">Login</button>
+        </form>
+        <form id="registerForm" class="hidden">
+          <label>Shop name <input name="name" required placeholder="e.g. Laxmi General Store" /></label>
+          <label>Owner name <input name="owner_name" required placeholder="e.g. Ramesh" /></label>
+          <label>Shop type
+            <select name="type"><option value="kirana">Kirana / general store</option><option value="service">Repair / service shop</option></select>
+          </label>
+          <label>Yaari ki bhasha / Language
+            <select name="lang"><option value="hi">हिन्दी / Hinglish</option><option value="te">Telugu / Tenglish</option></select>
+          </label>
+          <label>Mobile number <input name="phone" inputmode="numeric" maxlength="10" required /></label>
+          <label>Set PIN <input name="pin" type="password" inputmode="numeric" maxlength="4" required /></label>
+          <button class="btn primary" type="submit">Create shop</button>
+        </form>
+        <button class="link" id="toggleRegister" type="button">New shop? Register</button>
+        <p class="hint">Demo logins: 9000000001 / 9000000002, PIN 1234</p>
+        <p id="loginError" class="error"></p>
+    </aside>
+   </div>
+   <section class="built-for" aria-label="Hackathon">
+     <span class="bf-label">Built for</span>
+     <span class="bf-event">India Runs on Voice</span>
+     <span class="bf-by">a hackathon by</span>
+     <span class="bf-mark bf-scaler">Scaler</span>
+     <span class="bf-x">×</span>
+     <span class="bf-mark bf-wispr">Wispr Flow</span>
+   </section>
+   <footer class="land-foot">Yaari · Bolo, Yaari sambhal lega. · Hinglish · Tenglish · English</footer>
+  </section>
+
+  <!-- ============ APP ============ -->
+  <section id="app" class="view hidden">
+    <header class="topbar">
+      <div class="brand mini"><svg class="logo" role="img" aria-label="Yaari logo"><use href="#yaari-logo" /></svg><div><strong id="shopName">Shop</strong><span id="shopMeta" class="muted"></span></div></div>
+      <div class="top-actions">
+        <span id="modeChip" class="chip"></span>
+        <button class="btn ghost sm" id="resetBtn" title="Reset demo data">↺ Reset demo</button>
+        <button class="btn ghost sm" id="logoutBtn">Logout</button>
+      </div>
+    </header>
+    <div id="modeBanner" class="banner hidden"></div>
+
+    <main class="grid">
+      <!-- voice column -->
+      <section class="card voice-card">
+        <div class="voice-head">
+          <h2 id="talkH">Yaari se baat karein</h2>
+          <select id="langSel" class="sm-select" title="Yaari's language: speech, replies and WhatsApp messages">
+            <option value="hi-IN">हिन्दी / Hinglish</option>
+            <option value="te-IN">Telugu / Tenglish</option>
+            <option value="en-IN">English (India)</option>
+          </select>
+        </div>
+        <div class="mic-zone">
+          <button id="micBtn" class="mic" aria-label="Start / stop Yaari">
+            <svg class="ic-mic" viewBox="0 0 24 24" width="44" height="44" aria-hidden="true"><path fill="currentColor" d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12h-2Z"/></svg>
+            <svg class="ic-stop" viewBox="0 0 24 24" width="36" height="36" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="3" fill="currentColor"/></svg>
+            <span class="ring"></span>
+          </button>
+          <button id="skipBtn" class="btn sm skip hidden" title="Yaari ko beech mein roko">⏭ Skip</button>
+          <canvas id="meter" class="meter" aria-hidden="true"></canvas>
+          <p id="micState" class="mic-state">Tap karke Yaari ko on karein</p>
+          <div class="mic-controls">
+            <label class="switch" title="Hands-free: Yaari listens only after you say her name">
+              <input type="checkbox" id="handsFree" checked />
+              <span class="slider"></span>
+              <span id="hfLabel">Hands-free: <b>"Suno Yaari"</b> se shuru · <b>"Bas Yaari"</b> se band</span>
+            </label>
+          </div>
+        </div>
+        <div id="chat" class="chat" aria-live="polite" data-hint="Boliye jaise dukaan mein bolte hain. Yaari likh lega, yaad rakhega aur follow-up karega."></div>
+        <form id="textForm" class="text-form">
+          <input id="textInput" placeholder="Ya yahan likhiye… e.g. Sharma ji ka 450 udhaar" autocomplete="off" />
+          <button class="btn primary" type="submit" id="sendBtn">Bhejo</button>
+        </form>
+        <div class="examples-head muted" id="tryH">Try saying</div>
+        <div id="examples" class="examples"></div>
+      </section>
+
+      <!-- data column -->
+      <section class="right">
+        <div class="card brief" id="briefCard">
+          <div class="brief-head">
+            <h2 id="planH">☀️ Aaj ka plan</h2>
+            <span id="bharosa" class="bharosa hidden" title=""><span class="b-ic">🤝</span><span class="b-txt"></span><span class="b-bar"><i></i></span></span>
+            <button class="btn ghost sm" id="speakBrief" title="Yaari plan bolegi, phir aap jawab de sakte hain">▶ Plan sunaao</button>
+          </div>
+          <ul id="briefLines" class="brief-lines"></ul>
+          <button id="suggestBtn" class="btn accent hidden"></button>
+        </div>
+
+        <div class="stats" id="stats"></div>
+
+        <div class="card">
+          <nav class="tabs" role="tablist">
+            <button class="tab active" data-tab="promises"><span class="tab-l">Promises</span></button>
+            <button class="tab" data-tab="khata"><span class="tab-l">Khata</span></button>
+            <button class="tab" data-tab="actions"><span class="tab-l">Yaari ne kiya</span> <span id="actionCount" class="badge"></span></button>
+          </nav>
+          <div id="tab-promises" class="tab-body"></div>
+          <div id="tab-khata" class="tab-body hidden"></div>
+          <div id="tab-actions" class="tab-body hidden"></div>
+        </div>
+      </section>
+    </main>
+    <footer class="foot muted">Yaari · voice-first business dost for Bharat's small shops</footer>
+  </section>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="/static/fx.js"></script>
+  <script src="/static/voice.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>
