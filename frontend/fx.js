@@ -192,12 +192,12 @@ const FX = (() => {
   // `group` lights up the matching shop pill under the banner. A scene's `fallback` gradient
   // shows behind its photo while it loads (or if it fails to load).
   const SHOPS = {
-    auto: { group: "auto", img: "/static/img/auto-workshop.jpg", pos: "50% 45%", tag: "🔧 Auto repair · Telugu lo" },
+    auto: { group: "auto", img: "/static/img/auto-workshop.jpg", pos: "50% 45%", tag: "🔧 Repair & service · Telugu lo" },
     kirana: { group: "kirana", img: "/static/img/kirana-shopkeeper.jpg", pos: "54% 40%", tag: "🛒 Kirana store · Annapurna" },
     kirana2: { group: "kirana", img: "/static/img/kirana-inside.jpg", pos: "55% 45%", tag: "🛒 Kirana store · Annapurna" },
     tailor: { group: "tailor", img: "/static/img/tailor.jpg", pos: "50% 60%", tag: "🧵 Tailor · Laxmi Tailors",
       fallback: "radial-gradient(circle at 75% 35%, #b0306a 0%, #5b1f4a 45%, #24101f 100%)" },
-    auto_te: { group: "auto", img: "/static/img/auto-workshop.jpg", pos: "65% 40%", tag: "🔧 Auto repair · Telugu lo" },
+    auto_te: { group: "auto", img: "/static/img/auto-workshop.jpg", pos: "65% 40%", tag: "🔧 Repair & service · Telugu lo" },
     ac: { group: "ac", img: "/static/img/ac-service.jpg", pos: "45% 60%", tag: "❄️ AC & home service · Telugu lo" },
   };
   const SCRIPTS = [

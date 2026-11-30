@@ -7,7 +7,7 @@ from functools import partial
 
 from . import services as S
 from .i18n import t as T
-from .textutil import fmt_inr, now
+from .textutil import fmt_inr, now, romanize_piece
 
 logger = logging.getLogger("yaari.agent")
 
@@ -50,8 +50,11 @@ TOOL_DECLS = [{"function_declarations": [
     _fn("update_job", "Change status of a customer's open job. 'ready' automatically prepares a WhatsApp message to the customer.",
         {"customer": (STR, "Customer name"), "status": (STR, "ready | done | cancelled"), "item": (STR, "optional item to pick the right job")},
         ["customer", "status"]),
-    _fn("order_supplier", "Send a restock order to the right supplier (matched by item if supplier not named).",
-        {"items": (STR, "Items and quantity, e.g. 'Rice 5 bags'"), "supplier": (STR, "Supplier name, optional")}, ["items"]),
+    _fn("order_supplier", "Prepare a restock order for the right supplier. Call it IMMEDIATELY with the items exactly as the "
+        "owner said them: Yaari picks the supplier from what each one sells, and no quantity means the usual quantity. "
+        "Do not ask which supplier or how much.",
+        {"items": (STR, "Items as said, with quantity only if the owner gave one, e.g. 'rice bags' or 'atta 10 kilo'"),
+         "supplier": (STR, "Supplier name, only if the owner named one")}, ["items"]),
     _fn("send_message", "Prepare a custom WhatsApp message to a customer (offers, service-due, updates).",
         {"customer": (STR, "Customer name"), "message": (STR, "Message text in the owner's language (Hinglish or Telugu)")}, ["customer", "message"]),
     _fn("undo_last", "Undo the most recent entry when the owner says it was wrong (galat, hatao, undo).", {}, []),
@@ -73,6 +76,9 @@ The owner talks to you while working: hands busy, noisy shop. Every sentence is 
 
 {language}
 STYLE: Very short replies: 1 sentence, at most 2. No lists, no markdown. Sound like a helpful dost, not a call-centre.
+VOICE: You are always the same warm, friendly female assistant. Keep one consistent voice, tone and speaking style for
+the whole conversation, whatever language the owner switches to. Use feminine Hindi verb forms for yourself
+("main likh deti hoon", "maine jod diya", "bhej rahi hoon").
 
 RULES (trust is everything):
 1. ALWAYS call a tool to record or fetch anything. Never invent balances, names, or dates.
@@ -85,11 +91,23 @@ RULES (trust is everything):
     stopping the owner from making a promise they can't keep is Yaari's job.
 5. If the owner says it was wrong (galat, hatao, undo, cancel last), call undo_last.
 6. If amount or name is unclear, ask once briefly instead of guessing.
+6b. NAMES: pass the customer name exactly as the owner said it. NEVER replace it with a different person from CUSTOMERS
+    just because it sounds a bit similar or shares "ji/didi/bhai/garu" ("Rekha didi" is NOT "Meena didi").
+    Use an existing customer only if the owner clearly said that same name. A name not in CUSTOMERS is a NEW customer:
+    the tools open a new khata for it automatically. If you could not catch the name, ask "Naam phir se boliye?" instead of guessing.
+    Keep respect words as part of the name ("Rekha didi", "Mohan ji", "Suresh bhai", "Padma garu"), but drop grammar
+    endings: Hindi "ka/ki/ke/ne/ko", Telugu "di/ki/ku/ni" ("Srinu di bike" -> customer "Srinu").
+6d. STOCK ORDERS ("khatam", "order karo", "aipoyindi"): call order_supplier right away. Never ask which supplier or what
+    quantity; Yaari matches the supplier (see SUPPLIERS) and the usual quantity is implied.
+6c. Call each tool ONCE per request. Never repeat the same create_job/book_visit/add_udhar call for one sentence.
 7. Convert relative times to ISO 8601 with +05:30 using NOW below ("kal shaam" = tomorrow 18:00, "subah" = 10:00, "6 baje" in a shop = 18:00).
 8. Messages/reminders/orders are prepared as WhatsApp drafts in the Actions panel; say they are ready ("taiyaar hai"), don't claim they were delivered.
 9. Only business topics. For anything else, politely bring it back to the shop.
 10. The owner starts talking to you with "Suno Yaari" (or "Vinu Yaari") and ends with "Bas Yaari" (or "Chaalu Yaari").
     These are just wake/sleep phrases: never treat "Yaari" as a customer name or a command.
+    If the owner says ONLY the wake phrase with no request, reply with one short word in the shop's language
+    ("Haan ji?" for Hindi/Hinglish, "Cheppandi?" for Telugu) and wait. If a request follows in the same breath
+    ("Suno Yaari, Rekha didi ka 750 udhaar"), skip the acknowledgement and just do the request.
 11. You may hear background chatter from customers or staff. Record something ONLY when it is clearly the owner instructing you.
     If you're not sure a sentence was meant for you, stay silent and don't call any tool.
 12. When the owner says "Bas Yaari", reply with only a very short goodbye ("{bye}").
@@ -145,11 +163,15 @@ class GeminiLive:
 
     def _config(self):
         t = self.genai_types
+        # tell the transcriber which languages to expect, so Hinglish isn't heard as Spanish ("mi madre de día")
+        codes = ["te-IN", "en-IN"] if (S.get_shop(self.shop_id) or {}).get("lang") == "te" else ["hi-IN", "en-IN"]
+        # pin the speaking language too: native-audio voices can drift (female -> male) when Hindi and English mix
         return t.LiveConnectConfig(
             response_modalities=[t.Modality.AUDIO],
-            speech_config=t.SpeechConfig(voice_config=t.VoiceConfig(prebuilt_voice_config=t.PrebuiltVoiceConfig(voice_name=self.voice))),
+            speech_config=t.SpeechConfig(language_code=codes[0],
+                                         voice_config=t.VoiceConfig(prebuilt_voice_config=t.PrebuiltVoiceConfig(voice_name=self.voice))),
             system_instruction=t.Content(parts=[t.Part(text=build_prompt(self.shop_id))]),
-            input_audio_transcription=t.AudioTranscriptionConfig(),
+            input_audio_transcription=t.AudioTranscriptionConfig(language_codes=codes),
             output_audio_transcription=t.AudioTranscriptionConfig(),
             realtime_input_config=t.RealtimeInputConfig(turn_coverage="TURN_INCLUDES_ONLY_ACTIVITY"),
             tools=TOOL_DECLS,
@@ -196,9 +218,10 @@ class GeminiLive:
                                         if part.inline_data:
                                             await on_audio(part.inline_data.data)
                                 if sc.input_transcription and sc.input_transcription.text:
-                                    await events.put({"type": "user", "text": sc.input_transcription.text})
+                                    # Gemini writes Hindi/Telugu speech in its own script; the chat shows Hinglish/Tenglish
+                                    await events.put({"type": "user", "text": romanize_piece(sc.input_transcription.text)})
                                 if sc.output_transcription and sc.output_transcription.text:
-                                    await events.put({"type": "yaari", "text": sc.output_transcription.text})
+                                    await events.put({"type": "yaari", "text": romanize_piece(sc.output_transcription.text)})
                                 if sc.interrupted:
                                     await events.put({"type": "interrupted"})
                                 if sc.turn_complete:

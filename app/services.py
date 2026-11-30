@@ -27,10 +27,18 @@ def login(phone: str, pin: str):
 
 
 def demo_login(shop_type: str):
+    """'Demo kholo': every visitor starts from the same clean sample data, in Hinglish.
+    (Logging in with the demo phone + PIN does not reset, so earlier entries can still be checked.)"""
     info = DEMO_SHOPS.get(shop_type)
     if not info:
         return None
-    return login(info["phone"], "1234")
+    token = login(info["phone"], "1234")
+    if token:
+        sid = shop_for_token(token)["id"]
+        with db() as c:
+            c.execute("UPDATE shops SET lang='hi' WHERE id=?", (sid,))
+        reset_demo(sid)
+    return token
 
 
 def register(name: str, shop_type: str, owner: str, phone: str, pin: str, lang: str = "hi"):
@@ -497,6 +505,8 @@ def order_supplier(shop_id, items, supplier=""):
                         (shop_id, sup["id"], items, "sent", now().isoformat())).lastrowid
         _history(c, shop_id, "orders", oid, "insert", T(lang, "h_order", sup=sup["name"], items=items))
         sign = _shop_sign(c, shop_id)
+        if not any(ch.isdigit() for ch in items):          # "rice bags khatam": the supplier sends the usual quantity
+            items = f"{items} ({'eppudu laage quantity' if lang == 'te' else 'hamesha wali quantity'})"
         msg = T(lang, "order_msg", sup=sup["name"], sign=sign, items=items)
         _action(c, shop_id, "order", T(lang, "order_title", sup=sup["name"], items=items), msg, sup)
     return {"ok": True, "supplier": sup["name"], "say": T(lang, "order_say", sup=sup["name"], items=items)}
@@ -549,23 +559,25 @@ def briefing(shop_id):
     dues = dues_list(shop_id)
     total = sum(d["balance"] for d in dues)
     lines = [T(lang, "hello_owner", greet=T(lang, "greet_am" if t.hour < 12 else "greet"), owner=shop["owner_name"])]
-    if today:
-        lines.append(T(lang, "b_today", n=len(today), list="; ".join(f"{j['title']} ({when(j)})" for j in today[:3])))
+    # Short and spoken: only the two most important points (most urgent first), then one suggestion.
+    # Totals, the Bharosa score and full lists are already on the dashboard (stat cards, pill, tabs).
+    points = []
     if overdue:
-        lines.append(T(lang, "b_overdue", n=len(overdue), list="; ".join(j["title"] for j in overdue[:2])))
+        points.append(T(lang, "b_overdue", n=len(overdue), list=overdue[0]["title"]))
+    if today:
+        points.append(T(lang, "b_today", n=len(today), list=f"{today[0]['title']} ({when(today[0])})"))
     if ready:
-        lines.append(T(lang, "b_ready", n=len(ready), list=", ".join(j["customer"] for j in ready[:3])))
+        points.append(T(lang, "b_ready", n=len(ready), list=", ".join(j["customer"] for j in ready[:2])))
     if tomorrow_visits:
-        lines.append(T(lang, "b_visits", list="; ".join(f"{j['customer']} {when(j)}" for j in tomorrow_visits)))
+        points.append(T(lang, "b_visits", list=f"{tomorrow_visits[0]['customer']} {when(tomorrow_visits[0])}"))
     tomorrow_load = sum(1 for j in jobs if j["status"] == "open" and j["due_at"] and
                         datetime.fromisoformat(j["due_at"]).date() == (t + timedelta(days=1)).date())
     if tomorrow_load >= CAPACITY.get(shop["type"], 4):
-        lines.append(T(lang, "b_busy", n=tomorrow_load))
+        points.append(T(lang, "b_busy", n=tomorrow_load))
     if dues:
-        lines.append(T(lang, "b_dues", total=fmt_inr(total), name=dues[0]["name"], amt=fmt_inr(dues[0]["balance"])))
+        points.append(T(lang, "b_dues", total=fmt_inr(total), name=dues[0]["name"], amt=fmt_inr(dues[0]["balance"])))
+    lines += points[:2]
     trust = bharosa(shop_id)
-    if trust["total"] >= 3:
-        lines.append(T(lang, "b_bharosa", pct=trust["pct"], kept=trust["kept"], total=trust["total"]))
     suggestion = _suggestion(shop, dues, jobs, lang)
     if suggestion:
         lines.append(suggestion["text"])

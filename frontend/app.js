@@ -26,7 +26,7 @@ const UI = {
         speaking: "Yaari bol raha hai (beech mein bol sakte hain)", thinking: "Samajh raha hoon…",
         sleeping: "💤 \"Suno Yaari\" boliye. Tab tak kuch record nahi hota.", placeholder: "Ya yahan likhiye… e.g. Sharma ji ka 450 udhaar",
         plan: "Aaj ka plan batao", yes: "Haan, karo", sug: /^Sujhav:\s*/,
-        talkH: "Yaari se baat karein", planH: "☀️ Aaj ka plan", planBtn: "▶ Plan sunaao", send: "Bhejo", tryH: "Try saying",
+        talkH: "Yaari se baat karein", planH: "☀️ Aaj ka plan", planBtn: "▶ Plan sunaao", send: "Send", tryH: "Try saying",
         hf: 'Hands-free: <b>"Suno Yaari"</b> se shuru · <b>"Bas Yaari"</b> se band',
         hint: "Boliye jaise dukaan mein bolte hain. Yaari likh lega, yaad rakhega aur follow-up karega.",
         tabs: { promises: "Promises", khata: "Khata", actions: "Yaari ne kiya" },
@@ -38,7 +38,7 @@ const UI = {
         speaking: "Yaari maatladutondi (madhyalo maatladavachu)", thinking: "Ardham chesukuntunnaanu…",
         sleeping: "💤 \"Suno Yaari\" anandi. Appati varaku emi record avvadu.", placeholder: "Leda ikkada raayandi… e.g. Deepak 600 ichaadu",
         plan: "Ivaala plan cheppu", yes: "Avunu, cheyyi", sug: /^Suchana:\s*/,
-        talkH: "Yaari tho maatladandi", planH: "☀️ Ivaala plan", planBtn: "▶ Plan vinandi", send: "Pampu", tryH: "Ila cheppi chudandi",
+        talkH: "Yaari tho maatladandi", planH: "☀️ Ivaala plan", planBtn: "▶ Plan vinandi", send: "Send", tryH: "Ila cheppi chudandi",
         hf: 'Hands-free: <b>"Suno Yaari"</b> tho start · <b>"Bas Yaari"</b> tho stop',
         hint: "Shop lo maatladinatte cheppandi. Yaari raasukuntundi, gurtupettukuntundi, follow-up chestundi.",
         tabs: { promises: "Panulu", khata: "Khaata", actions: "Yaari chesinavi" },
@@ -106,7 +106,7 @@ $("#registerForm").addEventListener("submit", async (e) => {
    idle, can be grabbed and flung, and gets a nudge on every change. */
 (function regCard() {
   const form = $("#registerForm"), card = $("#regCard"), rig = $("#regRig"), wrap = rig.parentElement;
-  const TYPE = { kirana: ["🛒", "Kirana / general"], service: ["🔧", "Repair / service"] };
+  const TYPE = { kirana: ["🛒", "Kirana / general"], service: ["🔧", "Repair & service"] };
   const pad = (n) => "#" + String(n).padStart(4, "0");
   let wall = null, idx = 0, touched = false, pickedOption = false;
 
@@ -260,7 +260,7 @@ function render() {
   const d = state.data, shop = d.shop;
   FX.lang = shop.lang || "hi";
   $("#shopName").textContent = shop.name;
-  $("#shopMeta").textContent = ` · ${shop.type === "kirana" ? "Kirana store" : "Service shop"} · ${shop.owner_name} ji`;
+  $("#shopMeta").textContent = ` · ${shop.type === "kirana" ? "Kirana store" : "Repair & service shop"} · ${shop.owner_name} ji`;
   // briefing
   const b = d.briefing;
   $("#briefLines").innerHTML = b.lines.slice(1).map((l) => `<li>${esc(l)}</li>`).join("");

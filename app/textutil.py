@@ -123,7 +123,17 @@ _HI_LOAN = {"dilivar": "deliver", "dilivari": "delivery", "ordar": "order", "sap
             "advans": "advance", "pement": "payment", "plan": "plan", "skor": "score", "kesh": "cash"}
 
 
-def romanize(text: str) -> str:
+# English shop words as Telugu speech transcripts spell them, back in English
+_TE_LOAN = {"chenj": "change", "chenju": "change", "kanpresar": "compressor", "kampresar": "compressor",
+            "kepaasitar": "capacitor", "kepasitar": "capacitor", "vaatsaap": "WhatsApp", "vaatsap": "WhatsApp",
+            "mesej": "message", "mesejee": "message", "joopitar": "Jupiter", "jupitar": "Jupiter",
+            "phrij": "fridge", "fridj": "fridge", "phridj": "fridge", "sarvees": "service", "sarvis": "service",
+            "aktiva": "Activa", "plsar": "Pulsar", "palsar": "Pulsar", "glaamar": "Glamour", "glamar": "Glamour",
+            "skootar": "scooter", "baik": "bike", "bil": "bill", "advaans": "advance", "pement": "payment",
+            "ripeyar": "repair", "ripair": "repair", "riper": "repair", "ripeer": "repair", "aarder": "order", "ardar": "order", "aaradar": "order"}
+
+
+def romanize(text: str, cap: bool = True) -> str:
     """Telugu- or Devanagari-script speech-recognition output -> readable Tenglish / Hinglish for the chat bubble:
     'రవి బైక్ బ్రేక్ ప్యాడ్ మార్చాలి' -> 'Ravi bike brake pad maarchaali', 'शर्मा जी का 450' -> 'Sharma ji ka 450'."""
     if not re.search(r"[ఀ-౿ऀ-ॿ]", text or ""):
@@ -134,16 +144,27 @@ def romanize(text: str) -> str:
         words = [w.capitalize() if i + 1 < len(words) and words[i + 1] in ("ji", "didi", "bhai", "bhaiya", "sir", "madam")
                  else w for i, w in enumerate(words)]
         s = " ".join(words)
-        return s[:1].upper() + s[1:]
+        return s[:1].upper() + s[1:] if cap else s
     out = []
     for w in translit(text).split():
         core = w.strip(",.?!")
         n = norm(core)
-        if core and n in _LOANWORDS and n != core.lower():
+        if core.lower() in _TE_LOAN:
+            w = w.replace(core, _TE_LOAN[core.lower()])
+        elif core and n in _LOANWORDS and n != core.lower():
             w = w.replace(core, n)
         out.append(w)
     s = " ".join(out)
-    return s[:1].upper() + s[1:]
+    return s[:1].upper() + s[1:] if cap else s
+
+
+def romanize_piece(text: str) -> str:
+    """Gemini Live streams transcripts in small pieces (' शर्मा जी', ' ने 450'). Convert each piece to
+    Hinglish/Tenglish but keep its surrounding spaces and don't capitalise, so the pieces still join up."""
+    if not re.search(r"[ఀ-౿ऀ-ॿ]", text or ""):
+        return text
+    lead, core, trail = re.match(r"^(\s*)(.*?)(\s*)$", text, re.S).groups()
+    return lead + romanize(core, cap=False) + trail
 
 
 HONORIFICS = {"ji", "bhai", "bhaiya", "didi", "sir", "madam", "mam", "uncle", "anti", "aunty",

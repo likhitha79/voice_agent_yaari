@@ -128,6 +128,7 @@ def demo_login(shop_type: str):
     token = S.demo_login(shop_type)
     if not token:
         raise HTTPException(404, "Unknown demo shop")
+    engine.PENDING.pop(S.shop_for_token(token)["id"], None)   # fresh demo: no half-finished question
     return {"token": token}
 
 
